@@ -1,0 +1,29 @@
+name: Update profile cards
+
+on:
+  schedule:
+    - cron: '17 17 * * *' # 00:17 in Bandung
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit changes
+        run: |
+          git config user.name Seaavey
+          git config user.email 121863865+seaavey@users.noreply.github.com
+          git add README.md assets
+          git diff --cached --quiet || { git commit -m "chore: update profile cards" && git push; }
